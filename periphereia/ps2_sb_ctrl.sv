@@ -63,13 +63,13 @@ module ps2_sb_ctrl (
   assign interrupt_request_o = scan_code_is_unread;
 
 
-  always_comb begin
-    if (scan_code_is_unread) begin
-      interrupt_request_o = 'd1;
-    end else if (interrupt_return_i) begin
-      interrupt_request_o = '0;
-    end else begin
-      interrupt_request_o = '0;
+  always_ff @(posedge clk_i) begin
+    if (rst) begin
+      scan_code_is_unread <= 1'b0;
+    end else if (keycode_valid) begin
+      scan_code_is_unread <= 1'b1;
+    end else if ((req_i && !write_enable_i && is_read_scan_code) || interrupt_return_i) begin
+      scan_code_is_unread <= 1'b0;
     end
   end
 

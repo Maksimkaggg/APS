@@ -24,12 +24,15 @@ module csr_controller (
   logic [31:0] operation;
   always_comb begin
     case (opcode_i)
-      CSR_RW:  operation = rs1_data_i;
-      CSR_RS:  operation = rs1_data_i | read_data_o;
-      CSR_RC:  operation = read_data_o & ~rs1_data_i;
-      CSR_RWI: operation = imm_data_i;
-      CSR_RSI: operation = imm_data_i | read_data_o;
-      CSR_RCI: operation = read_data_o & ~imm_data_i;
+      CSR_RW: operation = rs1_data_i;  // полная запись
+      CSR_RS: operation = rs1_data_i | read_data_o;  // установка битов
+      CSR_RC: operation = read_data_o & ~rs1_data_i;  // очистка битов
+      CSR_RWI:
+      operation = imm_data_i;  // запись непосредственного значения
+      CSR_RSI:
+      operation = imm_data_i | read_data_o; // установка битов непосредственной маской
+      CSR_RCI:
+      operation = read_data_o & ~imm_data_i; // очистка битов непосредственной маской
       default: operation = '0;
     endcase
   end
